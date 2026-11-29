@@ -66,13 +66,13 @@ button:focus-visible{outline:2px solid var(--nitro);outline-offset:3px}
 .btn[disabled]{opacity:.4;cursor:not-allowed}
 
 /* boot */
-#intro{position:fixed;inset:0;z-index:30;background:#c9ccd2;overflow:hidden;transition:opacity .6s}
+#intro{position:fixed;inset:0;z-index:30;background:#08070d;overflow:hidden;transition:opacity .6s}
 /* opening: RAZO in carbon fibre with a black edge and a red blade line on black, letters drawing together from the middle, with a synth tone; tap to skip */
 #intro .iwm{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);text-align:center;white-space:nowrap;font-family:var(--display);font-style:italic;font-weight:900;font-size:min(16vw,25vh);line-height:1.15;letter-spacing:.07em;padding-left:.07em;animation:inTrack 2s cubic-bezier(.16,.8,.2,1) .35s both}
-#intro .iwm span{display:inline-block;opacity:0;padding:0 .03em;margin:0 -.03em;color:#000;background:#000;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:inFade .9s ease-out calc(.35s + var(--d) * 75ms) both}
+#intro .iwm span{display:inline-block;opacity:0;padding:0 .03em;margin:0 -.03em;color:#fff;background:#fff;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:inFade .9s ease-out calc(.35s + var(--d) * 75ms) both}
 #intro .iwm::after{content:'';position:absolute;left:50%;top:100%;width:3.3em;height:.055em;margin-top:-.02em;transform:translateX(calc(-50% + .065em)) skewX(-18deg);background:linear-gradient(90deg,transparent,#e3182f 18%,#e3182f 82%,transparent);opacity:0;animation:inFade .9s ease-out .95s both}
 #intro.cars .iwm::after{animation-delay:2.8s}
-#intro .iwm i.itag{position:absolute;left:50%;top:100%;margin-top:1.7em;transform:translateX(calc(-50% + .46em));display:block;white-space:nowrap;font-family:var(--display);font-style:normal;font-weight:600;font-size:.14em;line-height:1;letter-spacing:.75em;padding-left:.75em;color:#2a2b30;opacity:0;animation:inFade .9s ease-out 1.25s both}
+#intro .iwm i.itag{position:absolute;left:50%;top:100%;margin-top:1.7em;transform:translateX(calc(-50% + .46em));display:block;white-space:nowrap;font-family:var(--display);font-style:normal;font-weight:600;font-size:.14em;line-height:1;letter-spacing:.75em;padding-left:.75em;color:#ffffff;opacity:0;animation:inFade .9s ease-out 1.25s both}
 #intro.cars .iwm i.itag{animation-delay:3.1s}
 @keyframes inTrack{from{letter-spacing:.42em;padding-left:.42em}to{letter-spacing:.07em;padding-left:.07em}}
 @keyframes inFade{to{opacity:1}}
