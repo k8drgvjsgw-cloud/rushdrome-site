@@ -790,11 +790,14 @@ function drawLogo(g,x,y,s,align){
   g.fillStyle='#ff2438';g.fillText('APEX',ox,0);g.fillStyle='#ffffff';g.fillText('RACETRACK',ox+wa,0);
   g.restore();
 }
-const roadTex=tex(256,512,(g,w,h)=>{
-  g.fillStyle='#232229';g.fillRect(0,0,w,h);
-  for(let i=0;i<9000;i++){const v=26+Math.random()*30;g.fillStyle=`rgba(${v},${v},${v+6},${Math.random()*.6})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2);}
-  for(let i=0;i<14;i++){g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,20+Math.random()*50,30+Math.random()*80,0,0,7);g.fill();}
-  g.fillStyle='#e9e7ee';g.fillRect(6,0,5,h);g.fillRect(w-11,0,5,h);
+const roadTex=tex(512,1024,(g,w,h)=>{
+  g.fillStyle='#25242b';g.fillRect(0,0,w,h);
+  for(let k=0;k<3;k++){const x=w*(0.3+k*0.2);const gr=g.createLinearGradient(x-70,0,x+70,0);gr.addColorStop(0,'rgba(10,10,14,0)');gr.addColorStop(.5,'rgba(10,10,14,.32)');gr.addColorStop(1,'rgba(10,10,14,0)');g.fillStyle=gr;g.fillRect(x-70,0,140,h);} /* rubber laid down where the cars drive */
+  for(let i=0;i<26000;i++){const v=24+Math.random()*40;g.fillStyle=`rgba(${v},${v},${v+6},${Math.random()*.55})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2);}
+  for(let i=0;i<5;i++){const x=40+Math.random()*(w-200),y=Math.random()*h,pw=60+Math.random()*120,ph=80+Math.random()*200;g.fillStyle='rgba(18,18,22,.35)';g.fillRect(x,y,pw,ph);g.strokeStyle='rgba(60,60,66,.35)';g.lineWidth=2;g.strokeRect(x,y,pw,ph);} /* repaired patches */
+  g.strokeStyle='rgba(12,12,16,.55)';g.lineWidth=1.5;for(let i=0;i<7;i++){let x=Math.random()*w,y=Math.random()*h;g.beginPath();g.moveTo(x,y);for(let k=0;k<6;k++){x+=(Math.random()-.5)*30;y+=10+Math.random()*25;g.lineTo(x,y);}g.stroke();} /* fine cracks */
+  for(let i=0;i<14;i++){g.fillStyle='rgba(0,0,0,.14)';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,40+Math.random()*100,60+Math.random()*160,0,0,7);g.fill();}
+  g.fillStyle='#e9e7ee';g.fillRect(12,0,10,h);g.fillRect(w-22,0,10,h);
 },true);
 const roadMat=new THREE.MeshStandardMaterial({map:roadTex,roughness:1,metalness:0});
 const kerbTex=tex(32,64,(g,w,h)=>{g.fillStyle='#e01b2a';g.fillRect(0,0,w,h/2);g.fillStyle='#f2f2f4';g.fillRect(0,h/2,w,h/2);},true);
@@ -1870,38 +1873,61 @@ function updateSmoke(dt){
   smkLive=alive;
   smkGeo.attributes.position.needsUpdate=true;smkGeo.attributes.aSize.needsUpdate=true;smkGeo.attributes.aAlpha.needsUpdate=true;smkGeo.attributes.aColor.needsUpdate=true;}
 
+/* car bodies: a curved shell made from a side profile with rounded edges, and a separate glass cabin (shapes are cached) */
+const CAR_GEO=new Map();
+function carShell(len,w,h,cab){const key=[len,w,h,cab].join('|');let r=CAR_GEO.get(key);if(r)return r;
+  const L=len,i=0.07,roofY=0.92+0.21*cab;
+  const ext=(sh,width,bt,bs,seg)=>{const g=new THREE.ExtrudeGeometry(sh,{depth:Math.max(0.05,width-2*bt),bevelEnabled:true,bevelThickness:bt,bevelSize:bs,bevelSegments:seg,curveSegments:8,steps:1});
+    g.rotateY(-Math.PI/2);g.computeBoundingBox();const bb=g.boundingBox;g.translate(-(bb.min.x+bb.max.x)/2,0,0);g.computeVertexNormals();return g;};
+  const b=new THREE.Shape(),nose=L*0.455-i,tail=-L*0.47+i,bot=0.3+i;
+  b.moveTo(tail+0.15,bot);b.lineTo(nose-0.2,bot);b.quadraticCurveTo(nose,bot,nose,0.45);b.lineTo(nose,0.62-i);
+  b.quadraticCurveTo(nose-0.02,0.72-i,L*0.4,0.72-i);b.quadraticCurveTo(L*0.3,0.8-i,L*0.22,0.85-i);b.lineTo(L*0.14,0.87-i);
+  b.lineTo(-L*0.2,0.89-i);b.quadraticCurveTo(-L*0.26,0.93-i,-L*0.32,0.93-i);b.lineTo(-L*0.44,0.93-i);b.lineTo(tail,0.96-i);
+  b.lineTo(tail,0.4);b.quadraticCurveTo(tail,bot,tail+0.15,bot);
+  const gl=new THREE.Shape();gl.moveTo(L*0.16,0.84);gl.quadraticCurveTo(L*0.08,0.92,0,roofY-0.06);gl.quadraticCurveTo(-L*0.03,roofY-0.04,-L*0.07,roofY-0.04);
+  gl.lineTo(-L*0.17,roofY-0.04);gl.quadraticCurveTo(-L*0.24,roofY-0.06,-L*0.32,0.9);gl.lineTo(-L*0.3,0.86);gl.lineTo(L*0.16,0.84);
+  r={body:ext(b,w,0.1,i,3),glass:ext(gl,w*0.76,0.05,0.04,2)};CAR_GEO.set(key,r);return r;}
+/* reflections for the car paint and glass: a tiny sky box drawn once (dusk-purple sky, soft light strips, dark ground).
+   It uses plain cube-map reflections, which every phone that runs WebGL supports; if anything fails the cars use plain paint. */
+let CAR_ENV=null,carEnvTried=false;
+function carEnv(){if(carEnvTried)return CAR_ENV;carEnvTried=true;
+  try{const face=(kind)=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+      if(kind==='top'){g.fillStyle='#120f26';g.fillRect(0,0,64,64);}
+      else if(kind==='bot'){g.fillStyle='#1c1a22';g.fillRect(0,0,64,64);}
+      else{const gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'#17132e');gr.addColorStop(.42,'#4a2a5c');gr.addColorStop(.5,'#a6506a');gr.addColorStop(.52,'#2a2630');gr.addColorStop(1,'#1c1a22');g.fillStyle=gr;g.fillRect(0,0,64,64);
+        g.fillStyle='rgba(205,210,222,.9)';g.fillRect(8+(kind*13)%20,22,22+(kind*7)%14,3);g.fillRect(36-(kind*5)%12,15,18,2);}
+      return c;};
+    CAR_ENV=new THREE.CubeTexture([face(0),face(1),face('top'),face('bot'),face(2),face(3)]);CAR_ENV.needsUpdate=true;}catch(e){CAR_ENV=null;}
+  return CAR_ENV;}
 function makeCar(colorHex,shape,look){
   look=look||{};
   const g=new THREE.Group();
-  const FIN={gloss:[.55,.26],metallic:[.88,.18],matte:[.05,.86],pearl:[.6,.1],twotone:[.55,.26]}[look.finish||'gloss']||[.55,.26];
-  const paint=new THREE.MeshStandardMaterial({color:colorHex,metalness:FIN[0],roughness:FIN[1]});
+  const FIN={gloss:[0x555555,70,.22],metallic:[0x9a9a9a,110,.38],matte:[0x141414,8,.03],pearl:[0x888888,120,.3],twotone:[0x555555,70,.22]}[look.finish||'gloss']||[0x555555,70,.22];
+  const ENV=carEnv(),PH=(c)=>new THREE.MeshPhongMaterial({color:c,specular:FIN[0],shininess:FIN[1],envMap:ENV,reflectivity:ENV?FIN[2]:0,combine:THREE.MixOperation});const paint=PH(colorHex);
   if(look.finish==='pearl'){paint.emissive=new THREE.Color(colorHex).multiplyScalar(.12);}
   const pc=new THREE.Color(colorHex),light=pc.r*.3+pc.g*.59+pc.b*.11>0.55;const contrast=light?0x15151a:0xeeeef2;
-  const paint2=look.finish==='twotone'?new THREE.MeshStandardMaterial({color:contrast,metalness:.55,roughness:.26}):paint;
+  const paint2=look.finish==='twotone'?PH(contrast):paint;
   const carbon=new THREE.MeshStandardMaterial({color:0x111114,metalness:.3,roughness:.55});
-  const glass=new THREE.MeshStandardMaterial({color:0x080b12,metalness:.9,roughness:.08});
+  const glass=new THREE.MeshPhongMaterial({color:0x080b12,specular:0xffffff,shininess:140,envMap:ENV,reflectivity:ENV?.55:0,combine:THREE.MixOperation});
   const tail=new THREE.MeshBasicMaterial({color:0xff1626});
   const head=new THREE.MeshBasicMaterial({color:0xfff6e4});
   const chrome=new THREE.MeshStandardMaterial({color:0xb8b8c4,metalness:.9,roughness:.25});
   let {len,w,h,wing,cab}=shape;if(look.wing&&look.wing!=='stock')wing={low:.5,high:1.9,none:0}[look.wing];
   const add=(sx,sy,sz,m,x,y,z,rx=0)=>{const b=new THREE.Mesh(unitBox,m);b.scale.set(sx,sy,sz);b.position.set(x,y,z);b.rotation.x=rx;g.add(b);return b;};
-  add(w,h,len*0.92,paint,0,0.5,-0.05);
-  add(w*0.97,0.22,len*0.3,paint2,0,0.74,len*0.3,0.14);
+  {const sh=carShell(len,w,h,cab);g.add(new THREE.Mesh(sh.body,paint));g.add(new THREE.Mesh(sh.glass,glass));}
   add(w*0.9,0.12,0.4,carbon,0,0.3,len*0.47);
-  add(w*0.72,0.42*cab,len*0.36,glass,0,0.92+0.04*(1-cab),-len*0.05);
-  add(w*0.64,0.06,len*0.24,paint2,0,0.92+0.21*cab+0.03,-len*0.07);
-  add(w*0.96,0.24,len*0.3,paint2,0,0.82,-len*0.3,-0.05);
+  add(w*0.7,0.05,len*0.15,paint2,0,0.92+0.21*cab+0.005,-len*0.12);
   // liveries
   if(look.livery&&look.livery!=='none'){const lc=new THREE.MeshStandardMaterial({color:contrast,metalness:.4,roughness:.35});
-    if(look.livery==='stripes'){for(const sx of [-0.17,0.17]){add(0.16,0.012,len*0.3,lc,sx,0.86,len*0.3,0.14);add(0.16,0.012,len*0.24,lc,sx,0.92+0.21*cab+0.065,-len*0.07);add(0.16,0.012,len*0.3,lc,sx,0.945,-len*0.3,-0.05);}}
+    if(look.livery==='stripes'){for(const sx of [-0.17,0.17]){add(0.16,0.012,len*0.26,lc,sx,0.805,len*0.3,0.16);add(0.16,0.012,len*0.15,lc,sx,0.92+0.21*cab+0.036,-len*0.12);add(0.16,0.012,len*0.3,lc,sx,0.945,-len*0.3,-0.05);}}
     if(look.livery==='split'){add(w*1.006,h*0.5,len*0.46,lc,0,0.5-h*0.25,-len*0.24);}
     if(look.livery==='number'||look.livery==='sponsor'){const tx=look.livery==='number'?carDecal('num'):carDecal('sp');const pw=look.livery==='number'?0.62:1.2,ph=look.livery==='number'?0.62:0.24;
       for(const sd of [-1,1]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),new THREE.MeshBasicMaterial({map:tx,transparent:true}));pl.position.set(sd*(w/2+0.012),look.livery==='number'?0.55:0.6,look.livery==='number'?len*0.2:-len*0.33);pl.rotation.y=sd*Math.PI/2;g.add(pl);}}}
   add(w*1.03,0.14,len*0.78,carbon,0,0.27,0);
   add(w*0.92,0.24,0.3,carbon,0,0.36,-len/2+0.05);
-  add(w*0.88,0.08,0.06,tail,0,0.7,-len*0.46-0.01);
-  add(0.42,0.12,0.06,tail,w*0.34,0.66,-len*0.46-0.02);add(0.42,0.12,0.06,tail,-w*0.34,0.66,-len*0.46-0.02);
-  add(0.5,0.09,0.06,head,w*0.3,0.66,len*0.44+0.06);add(0.5,0.09,0.06,head,-w*0.3,0.66,len*0.44+0.06);
+  add(w*0.88,0.08,0.06,tail,0,0.7,-len*0.47-0.02);
+  add(0.42,0.12,0.06,tail,w*0.34,0.66,-len*0.47-0.03);add(0.42,0.12,0.06,tail,-w*0.34,0.66,-len*0.47-0.03);
+  add(0.5,0.09,0.06,head,w*0.3,0.64,len*0.45+0.02);add(0.5,0.09,0.06,head,-w*0.3,0.64,len*0.45+0.02);
   add(0.12,0.22,len*0.24,carbon,w*0.505,0.55,-len*0.08);add(0.12,0.22,len*0.24,carbon,-w*0.505,0.55,-len*0.08);
   if(wing){
     add(0.08,0.32*wing,0.14,carbon,w*0.3,0.98+0.12*wing,-len*0.4);add(0.08,0.32*wing,0.14,carbon,-w*0.3,0.98+0.12*wing,-len*0.4);
@@ -1916,7 +1942,8 @@ function makeCar(colorHex,shape,look){
   const wheels=[];
   for(const [sx,sz] of [[1,1],[-1,1],[1,-1],[-1,-1]]){const wh=new THREE.Group();wh.add(new THREE.Mesh(wg,tyre));const rim=new THREE.Mesh(rg,rimM);wh.add(rim);
     const sp=new THREE.Mesh(unitBox,carbon);sp.scale.set(.36,.42,.08);wh.add(sp);
-    wh.position.set(sx*(w/2-0.04),0.37,sz*len*0.31);g.add(wh);wheels.push(wh);}
+    wh.position.set(sx*(w/2-0.04),0.38,sz*len*0.31);wh.scale.set(1,1.15/1.12,1.15);g.add(wh);wheels.push(wh);}
+  g.scale.set(1,1.12,1); /* chunkier arcade stance and bigger wheels */
   const ex=new THREE.CylinderGeometry(0.08,0.08,0.2,8);ex.rotateX(Math.PI/2);
   for(const sx of [-0.25,0.25]){const e=new THREE.Mesh(ex,chrome);e.position.set(sx,0.36,-len/2-0.02);g.add(e);}
   // nitro: a short, tight blue exhaust jet like a real nitrous burn - hot white-blue core inside a deeper blue flame
@@ -2409,8 +2436,8 @@ function chaseCam(dt){
   if(cockpitOn()){cockpitCam(dt);return;}
   if(player.mesh&&!player.mesh.visible)player.mesh.visible=true;
   const p=player;frameAt(p.s);
-  const back=7.3+(p.nitroOn?1.4:0)+p.v*0.009;
-  const tgt=tmpV.copy(F.p).addScaledVector(F.l,-p.x*0.85).addScaledVector(F.t,-back).addScaledVector(F.u,2.95);
+  const back=6.3+(p.nitroOn?1.4:0)+p.v*0.009;
+  const tgt=tmpV.copy(F.p).addScaledVector(F.l,-p.x*0.85).addScaledVector(F.t,-back).addScaledVector(F.u,2.5);
   camPos.lerp(tgt,1-Math.exp(-dt*7));
   // inside the 360 road the camera rides on the road itself, so it stays inside the tube as the deck rolls
   {const d=p.s<Z.a0-30?(Z.a0-30-p.s):p.s>Z.b1+30?(p.s-(Z.b1+30)):0;const w=1-smooth01(d/80);
