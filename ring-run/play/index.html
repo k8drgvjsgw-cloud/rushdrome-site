@@ -182,7 +182,7 @@ html.turnedPage .adStrip{display:none}
     <div class="meters">
       <div class="meter"><label>Ring</label><div class="bar"><i id="ringBar"></i><span class="tgt opOnly" id="tgtMark"></span></div><output id="ringVal">0<small>km/h</small></output></div>
       <div class="meter"><label>You</label><div class="bar"><i id="youBar"></i></div><output id="youVal">0<small>km/h</small></output></div>
-      <div class="meter"><label>Breath</label><div class="bar"><i id="stamBar"></i></div><output id="stamVal">100<small>%</small></output></div>
+      <div class="meter" style="display:none"><label>Breath</label><div class="bar"><i id="stamBar"></i></div><output id="stamVal">100<small>%</small></output></div>
       <div class="meter"><label>Sync</label><div class="bar"><i id="syncBar"></i></div><output id="syncVal">×1</output></div>
       <div class="meter opOnly"><label>Power</label><div class="bar"><i id="enBar"></i></div><output id="enVal">100<small>%</small></output></div>
     </div>
@@ -479,10 +479,7 @@ function update(dt){
 
   const push = holding && !G.winded && G.stumble <= 0;
   if (push) G.v = Math.min(VMAX, G.v + 150*dt); else G.v = Math.max(0, G.v - 110*dt);
-  if (holding && !G.winded) G.stam -= (9 + 14*G.v/VMAX)*dt; else G.stam += 24*dt;
-  G.stam = Math.max(0, Math.min(100, G.stam));
-  if (G.stam <= 0) G.winded = true;
-  if (G.winded && G.stam >= 30) G.winded = false;
+  G.stam = 100; G.winded = false;   // no breath limit: the runner never gets winded
   G.theta += (G.ringW - G.v)*dt;
   if (G.jumpT >= 0){ G.jumpT += dt; if (G.jumpT > JT) G.jumpT = -1; }
   G.stumble -= dt; G.shake = Math.max(0, G.shake - dt); G.flash = Math.max(0, G.flash - dt);
