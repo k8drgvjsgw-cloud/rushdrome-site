@@ -629,33 +629,19 @@ function drawWheel(){
 // Cover at the bottom of the wheel: a wide metal housing on the stand. Hurdles and coins are fitted onto the
 // wheel behind it, out of sight, and come round from behind it already in place.
 function drawCover(){
-  // cartoon circus podium: chunky rounded shape, thick outline, red and cream stripes, gold scalloped top and stars
-  const yTop = cy + R*0.72, yBot = floorY + 8*S, wTop = R*1.0, wBot = R*1.1, rr = 26*S, OUT = '#1e0a10';
+  const yTop = cy + R*0.72, yBot = floorY + 6*S, wTop = R*1.02, wBot = R*1.1, rr = 16*S;
   ctx.save();
-  const shape = () => { ctx.beginPath();
-    ctx.moveTo(cx - wBot, yBot); ctx.lineTo(cx - wTop, yTop + rr); ctx.quadraticCurveTo(cx - wTop, yTop, cx - wTop + rr, yTop);
-    ctx.lineTo(cx + wTop - rr, yTop); ctx.quadraticCurveTo(cx + wTop, yTop, cx + wTop, yTop + rr); ctx.lineTo(cx + wBot, yBot); ctx.closePath(); };
-  shape(); ctx.fillStyle = '#c4142c'; ctx.fill();
-  ctx.save(); shape(); ctx.clip();
-  const n = 9, step = (wBot*2)/n;
-  for (let i = 0; i < n; i += 2){ ctx.fillStyle = '#fff1dc';                                   // fat cream stripes
-    ctx.beginPath(); ctx.moveTo(cx - wBot + i*step, yBot); ctx.lineTo(cx - wBot + (i+1)*step, yBot);
-    ctx.lineTo(cx - wTop + (i+1)*step*wTop/wBot, yTop); ctx.lineTo(cx - wTop + i*step*wTop/wBot, yTop); ctx.closePath(); ctx.fill(); }
-  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(cx - wBot, yBot - 14*S, wBot*2, 14*S);       // soft cartoon shade at the bottom
-  ctx.restore();
-  // gold scalloped band along the top
-  ctx.fillStyle = '#ffc233'; ctx.strokeStyle = OUT; ctx.lineWidth = 2.4;
-  const bh = 9*S, sc = 12, sw = (wTop*2 - rr)/sc;
-  ctx.beginPath(); ctx.moveTo(cx - wTop + rr/2, yTop + 2*S);
-  for (let i = 0; i < sc; i++){ const x0 = cx - wTop + rr/2 + i*sw; ctx.lineTo(x0, yTop + bh); ctx.arc(x0 + sw/2, yTop + bh, sw/2, Math.PI, 0, true); }
-  ctx.lineTo(cx + wTop - rr/2, yTop + 2*S); ctx.closePath(); ctx.fill(); ctx.stroke();
-  // big cartoon stars
-  const star = (x, y, r) => { ctx.beginPath(); for (let k = 0; k < 10; k++){ const a = -Math.PI/2 + k*Math.PI/5, rr2 = k % 2 ? r*.45 : r; ctx.lineTo(x + Math.cos(a)*rr2, y + Math.sin(a)*rr2); } ctx.closePath();
-    ctx.fillStyle = '#ffd34d'; ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = OUT; ctx.stroke(); };
-  const sy = (yTop + bh + yBot)/2 + 2*S;
-  star(cx, sy, 13*S); star(cx - wTop*.55, sy + 3*S, 9*S); star(cx + wTop*.55, sy + 3*S, 9*S);
-  // thick outline round the whole podium
-  shape(); ctx.lineWidth = 3.2; ctx.strokeStyle = OUT; ctx.stroke();
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(cx, yBot, wBot*1.05, 9*S, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(cx - wBot, yBot); ctx.lineTo(cx - wTop, yTop + rr); ctx.quadraticCurveTo(cx - wTop, yTop, cx - wTop + rr, yTop);
+  ctx.lineTo(cx + wTop - rr, yTop); ctx.quadraticCurveTo(cx + wTop, yTop, cx + wTop, yTop + rr); ctx.lineTo(cx + wBot, yBot); ctx.closePath();
+  let g = ctx.createLinearGradient(0, yTop, 0, yBot); g.addColorStop(0,'#2a2f37'); g.addColorStop(1,'#15181d');   // flat, cartoon-style panel
+  ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#06070a'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.clip();
+  // red and gold trim along the top, like the ring's curb
+  ctx.fillStyle = '#c4142c'; ctx.fillRect(cx - wBot, yTop, wBot*2, 7*S);
+  ctx.fillStyle = '#ffc233'; ctx.fillRect(cx - wBot, yTop + 7*S, wBot*2, 2.2*S);
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(cx - wBot, yTop, wBot*2, 1.2*S);
   ctx.restore();
 }
 function drawZone(){
