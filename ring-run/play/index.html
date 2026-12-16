@@ -642,19 +642,13 @@ function drawObjects(){
     const phi = G.ringA + ob.o; if (phi < -170) continue;
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(rad(phi)); ctx.translate(0, -R);
     if (ob.k === 'hurdle'){
-      // comes up from inside the wheel: everything below the rim's surface is hidden, and a covered skirt hides the fitting.
+      // comes up from inside the wheel: everything below the rim's surface is hidden, so the posts' fitting never shows.
       const up = Math.min(1, (G.t - (ob.born ?? -9)) / 0.25), rise = 1 - Math.pow(1 - up, 3), top = -5.6*S;   // top = the rim's outer surface
       ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(1.5*S, top, 15*S, 2.2*S, 0, 0, Math.PI*2); ctx.fill();
       ctx.save();
       ctx.beginPath(); ctx.rect(-40*S, -70*S, 80*S, 70*S + top); ctx.clip();      // nothing shows below the rim surface
       ctx.translate(0, (1 - rise)*36*S);
       if (ob.hit) ctx.translate(0, Math.min(1, (G.t - (ob.hitT ?? G.t))*5)*18*S);   // knocked back down into the wheel
-      // covering skirt: velvet panel from the bar down into the wheel, hiding the posts' fitting
-      let g = ctx.createLinearGradient(0, -24*S, 0, top + 2*S); g.addColorStop(0,'#5a0b14'); g.addColorStop(1,'#2a0409');
-      ctx.fillStyle = g; ctx.fillRect(-12*S, -23*S, 24*S, 23*S + top + 4*S);
-      ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1;
-      ctx.beginPath(); for (let x = -9*S; x <= 9*S; x += 3*S){ ctx.moveTo(x, -22*S); ctx.lineTo(x, top + 4*S); } ctx.stroke();   // folds
-      ctx.fillStyle = '#d9a520'; ctx.fillRect(-12*S, -23*S, 24*S, 1.2*S);           // gold trim under the bar
       const post = (x) => {
         let pg = ctx.createLinearGradient(x - 1.8*S, 0, x + 1.8*S, 0); pg.addColorStop(0,'#9aa0aa'); pg.addColorStop(.45,'#ffffff'); pg.addColorStop(1,'#6b7280');
         ctx.fillStyle = pg; ctx.fillRect(x - 1.7*S, -24*S, 3.4*S, 24*S + top + 6*S);
