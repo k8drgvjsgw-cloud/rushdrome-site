@@ -607,7 +607,12 @@ function drawWheel(){
   ctx.lineWidth = 1.6*S*1.4; ctx.strokeStyle = 'rgba(255,255,255,.85)';
   ctx.beginPath(); ctx.arc(cx, cy, R - TW*.14, 0, Math.PI*2); ctx.stroke();
   ctx.beginPath(); ctx.arc(cx, cy, R - TW*.86, 0, Math.PI*2); ctx.stroke();
-  metalRing(R - TW, 5*S*1.4, 0, 0);   // inner rim; the wide outer board is drawn by drawBoard(), over the hurdle mounts
+  metalRing(R, 8*S*1.4, 0, 0); metalRing(R - TW, 5*S*1.4, 0, 0);
+  // rivets
+  ctx.fillStyle = '#2f343b';
+  ctx.beginPath(); for (let k = 0; k < 32; k++){ const a = spin + k*Math.PI/16; const px = cx + Math.cos(a)*R, py = cy + Math.sin(a)*R; ctx.moveTo(px + 2.6*S*1.4, py); ctx.arc(px, py, 2.6*S*1.4, 0, Math.PI*2); } ctx.fill();
+  ctx.fillStyle = '#a7b0bb';
+  ctx.beginPath(); for (let k = 0; k < 32; k++){ const a = spin + k*Math.PI/16; const px = cx + Math.cos(a)*R - .8, py = cy + Math.sin(a)*R - .8; ctx.moveTo(px + 1*S*1.4, py); ctx.arc(px, py, 1*S*1.4, 0, Math.PI*2); } ctx.fill();
   // hub
   g = ctx.createRadialGradient(cx - 6*S, cy - 6*S, 2, cx, cy, 22*S*1.4);
   g.addColorStop(0, '#6a717b'); g.addColorStop(.5, '#16181c'); g.addColorStop(1, '#030304');
@@ -620,17 +625,6 @@ function drawWheel(){
   // 2-player: where the operator's drops appear
   if (two){ const a = rad(-150-90); ctx.fillStyle = C.op; ctx.globalAlpha = 0.9;
     ctx.beginPath(); ctx.arc(cx + Math.cos(a)*(R+16*S), cy + Math.sin(a)*(R+16*S), 6*S, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1; }
-}
-// Wide metal board around the outside of the tyre. Drawn after the hurdles, so their fittings are hidden behind it.
-function drawBoard(){
-  const spin = rad(G.ringA), rb = R - 2.5*S, wb = 19*S;
-  metalRing(rb, wb, 0, 0);
-  ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, rb + wb/2 - 1, 0, Math.PI*2); ctx.stroke();   // lit outer edge
-  ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, rb - wb/2 + .5, 0, Math.PI*2); ctx.stroke();
-  ctx.fillStyle = '#2f343b';
-  ctx.beginPath(); for (let k = 0; k < 32; k++){ const a = spin + k*Math.PI/16; const px = cx + Math.cos(a)*rb, py = cy + Math.sin(a)*rb; ctx.moveTo(px + 2.6*S*1.4, py); ctx.arc(px, py, 2.6*S*1.4, 0, Math.PI*2); } ctx.fill();
-  ctx.fillStyle = '#a7b0bb';
-  ctx.beginPath(); for (let k = 0; k < 32; k++){ const a = spin + k*Math.PI/16; const px = cx + Math.cos(a)*rb - .8, py = cy + Math.sin(a)*rb - .8; ctx.moveTo(px + 1*S*1.4, py); ctx.arc(px, py, 1*S*1.4, 0, Math.PI*2); } ctx.fill();
 }
 function drawZone(){
   const r = R + 16*S, danger = Math.abs(G.theta) > 30;
@@ -649,7 +643,13 @@ function drawObjects(){
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(rad(phi)); ctx.translate(0, -R);
     if (ob.k === 'hurdle'){
       // comes up from inside the wheel: everything below the rim's surface is hidden, so the posts' fitting never shows.
-      const up = Math.min(1, (G.t - (ob.born ?? -9)) / 0.25), rise = 1 - Math.pow(1 - up, 3), top = -7*S;   // top = the outer edge of the metal board
+      const up = Math.min(1, (G.t - (ob.born ?? -9)) / 0.25), rise = 1 - Math.pow(1 - up, 3), top = -5.6*S;   // top = the rim's outer surface
+      // simple mount under the hurdle: a plain dark plate on the tyre that holds it from below
+      { const span = 17*S/R, r0 = R - 8*S, r1 = R + 6*S;
+        ctx.save(); ctx.translate(0, R);
+        ctx.beginPath(); ctx.arc(0, 0, r1, -Math.PI/2 - span, -Math.PI/2 + span); ctx.arc(0, 0, r0, -Math.PI/2 + span, -Math.PI/2 - span, true); ctx.closePath();
+        ctx.fillStyle = '#2b2f36'; ctx.fill(); ctx.strokeStyle = '#0c0d10'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.restore(); }
       ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(1.5*S, top, 15*S, 2.2*S, 0, 0, Math.PI*2); ctx.fill();
       ctx.save();
       ctx.beginPath(); ctx.rect(-40*S, -70*S, 80*S, 70*S + top); ctx.clip();      // nothing shows below the rim surface
@@ -982,7 +982,7 @@ function draw(){
   if (bgC.width) ctx.drawImage(bgC, 0, 0); else { ctx.fillStyle = C.bg; ctx.fillRect(0, 0, cv.width, cv.height); }
   ctx.setTransform(DPR,0,0,DPR,0,0);
   if (G.shake > 0){ const m = G.shake*20*S; ctx.translate((Math.random()-.5)*m, (Math.random()-.5)*m); }
-  drawWheel(); drawZone(); drawObjects(); drawBoard(); drawRunner();
+  drawWheel(); drawZone(); drawObjects(); drawRunner();
   drawConfetti(performance.now()/1000);
   for (const p of G.parts){ ctx.globalAlpha = Math.max(0, p.life/p.max); ctx.fillStyle = p.col;
     ctx.beginPath(); ctx.arc(p.x, p.y, 2.5*S, 0, Math.PI*2); ctx.fill(); }
