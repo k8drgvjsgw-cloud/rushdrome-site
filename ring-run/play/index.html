@@ -416,8 +416,8 @@ const jumpH = () => G.jumpT < 0 ? 0 : 4*78*S*(G.jumpT/JT)*(1-G.jumpT/JT);
 function jump(){ if (mode==='play' && G.jumpT < 0 && G.stumble <= 0) G.jumpT = 0; }
 
 function drop(kind){
-  const o = -150 - G.ringA;
-  if (kind === 'hurdle') G.objs.push({k:'hurdle', o: -78 - G.ringA, born: G.t});   // hurdles pop up closer to the runner, not from the bottom
+  const o = -160 - G.ringA;   // fitted onto the wheel down at the bottom, hidden behind the cover, then carried round to the top
+  if (kind === 'hurdle') G.objs.push({k:'hurdle', o, born: G.t});
   else for (let i=0;i<3;i++) G.objs.push({k:'coin', o:o - i*6, h: kind==='high' ? 92 : 22});
 }
 function spawn(){
@@ -625,6 +625,29 @@ function drawWheel(){
   // 2-player: where the operator's drops appear
   if (two){ const a = rad(-150-90); ctx.fillStyle = C.op; ctx.globalAlpha = 0.9;
     ctx.beginPath(); ctx.arc(cx + Math.cos(a)*(R+16*S), cy + Math.sin(a)*(R+16*S), 6*S, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1; }
+}
+// Cover at the bottom of the wheel: a wide metal housing on the stand. Hurdles and coins are fitted onto the
+// wheel behind it, out of sight, and come round from behind it already in place.
+function drawCover(){
+  const yTop = cy + R*0.72, yBot = floorY + 6*S, wTop = R*1.02, wBot = R*1.1, rr = 16*S;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(cx, yBot, wBot*1.05, 9*S, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(cx - wBot, yBot); ctx.lineTo(cx - wTop, yTop + rr); ctx.quadraticCurveTo(cx - wTop, yTop, cx - wTop + rr, yTop);
+  ctx.lineTo(cx + wTop - rr, yTop); ctx.quadraticCurveTo(cx + wTop, yTop, cx + wTop, yTop + rr); ctx.lineTo(cx + wBot, yBot); ctx.closePath();
+  let g = ctx.createLinearGradient(0, yTop, 0, yBot); g.addColorStop(0,'#3a3f48'); g.addColorStop(.12,'#24282f'); g.addColorStop(1,'#101215');
+  ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#06070a'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.clip();
+  // red and gold trim along the top, like the ring's curb
+  ctx.fillStyle = '#c4142c'; ctx.fillRect(cx - wBot, yTop, wBot*2, 7*S);
+  ctx.fillStyle = '#ffc233'; ctx.fillRect(cx - wBot, yTop + 7*S, wBot*2, 2.2*S);
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(cx - wBot, yTop, wBot*2, 1.2*S);
+  // panel seams and rivets
+  ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 1.2;
+  for (const f of [-.5, 0, .5]){ ctx.beginPath(); ctx.moveTo(cx + f*wTop, yTop + 10*S); ctx.lineTo(cx + f*wBot, yBot); ctx.stroke(); }
+  ctx.fillStyle = '#5a616b';
+  for (let k = -6; k <= 6; k++){ ctx.beginPath(); ctx.arc(cx + k*wTop/6.6, yTop + 15*S, 1.6*S, 0, Math.PI*2); ctx.fill(); }
+  ctx.restore();
 }
 function drawZone(){
   const r = R + 16*S, danger = Math.abs(G.theta) > 30;
@@ -900,7 +923,9 @@ function syncLabel(x, y, m){
 // floating confetti over the arena (drifts slowly, never affects play)
 const CONF = Array.from({length: 46}, (_, i) => ({x: Math.random(), y: Math.random(), s: .4 + Math.random()*.6, r: Math.random()*6, c: ['#ff4d6d','#ffd34d','#4fd1ff','#8cff6a','#ffffff'][i%5]}));
 function drawConfetti(t){
+  const coverTop = cy + R*0.72 - 4, coverHalf = R*1.12;
   for (const q of CONF){ const y = ((q.y + t*0.025*q.s) % 1)*H, x = q.x*W + Math.sin(t*1.3 + q.r)*10;
+    if (y > coverTop && Math.abs(x - cx) < coverHalf) continue;   // no confetti in front of the cover at the bottom of the wheel
     ctx.save(); ctx.translate(x, y); ctx.rotate(q.r + t*q.s*2); ctx.globalAlpha = .55; ctx.fillStyle = q.c; ctx.fillRect(-2, -3.5, 4, 7*Math.abs(Math.cos(t*3*q.s + q.r)) + 1); ctx.restore(); }
   ctx.globalAlpha = 1;
 }
@@ -976,7 +1001,7 @@ function draw(){
   if (bgC.width) ctx.drawImage(bgC, 0, 0); else { ctx.fillStyle = C.bg; ctx.fillRect(0, 0, cv.width, cv.height); }
   ctx.setTransform(DPR,0,0,DPR,0,0);
   if (G.shake > 0){ const m = G.shake*20*S; ctx.translate((Math.random()-.5)*m, (Math.random()-.5)*m); }
-  drawWheel(); drawZone(); drawObjects(); drawRunner();
+  drawWheel(); drawZone(); drawObjects(); drawCover(); drawRunner();
   drawConfetti(performance.now()/1000);
   for (const p of G.parts){ ctx.globalAlpha = Math.max(0, p.life/p.max); ctx.fillStyle = p.col;
     ctx.beginPath(); ctx.arc(p.x, p.y, 2.5*S, 0, Math.PI*2); ctx.fill(); }
