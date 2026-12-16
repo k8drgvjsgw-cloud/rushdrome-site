@@ -417,7 +417,7 @@ function jump(){ if (mode==='play' && G.jumpT < 0 && G.stumble <= 0) G.jumpT = 0
 
 function drop(kind){
   const o = -150 - G.ringA;
-  if (kind === 'hurdle') G.objs.push({k:'hurdle', o: -105 - G.ringA, born: G.t});   // hurdles pop up closer to the runner, not from the bottom
+  if (kind === 'hurdle') G.objs.push({k:'hurdle', o: -78 - G.ringA, born: G.t});   // hurdles pop up closer to the runner, not from the bottom
   else for (let i=0;i<3;i++) G.objs.push({k:'coin', o:o - i*6, h: kind==='high' ? 92 : 22});
 }
 function spawn(){
@@ -642,16 +642,17 @@ function drawObjects(){
     const phi = G.ringA + ob.o; if (phi < -170) continue;
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(rad(phi)); ctx.translate(0, -R);
     if (ob.k === 'hurdle'){
-      // springs up out of the track, and topples backwards when hit
-      const up = Math.min(1, (G.t - (ob.born ?? -9)) / 0.22), rise = 1 - Math.pow(1 - up, 3), pop = up < 1 ? 1 + 0.12*Math.sin(up*Math.PI) : 1;
-      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(1.5*S, 0, 15*S*rise, 2.6*S, 0, 0, Math.PI*2); ctx.fill();   // shadow on the tread
+      // rises out of a slot in the wheel; a bolted metal housing covers where it is fitted. Topples backwards when hit.
+      const up = Math.min(1, (G.t - (ob.born ?? -9)) / 0.25), rise = 1 - Math.pow(1 - up, 3);
+      ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(1.5*S, -1*S, 16*S, 2.6*S, 0, 0, Math.PI*2); ctx.fill();   // shadow on the tread
+      ctx.save();
+      ctx.beginPath(); ctx.rect(-40*S, -60*S, 80*S, 58*S); ctx.clip();          // nothing shows below the track surface
+      ctx.translate(0, (1 - rise)*32*S);
       if (ob.hit) ctx.rotate(Math.min(1.35, (G.t - (ob.hitT ?? G.t))*7));
-      ctx.scale(1, rise*pop);
       const post = (x) => {
         let g = ctx.createLinearGradient(x - 1.8*S, 0, x + 1.8*S, 0); g.addColorStop(0,'#9aa0aa'); g.addColorStop(.45,'#ffffff'); g.addColorStop(1,'#6b7280');
-        ctx.fillStyle = g; ctx.fillRect(x - 1.6*S, -24*S, 3.2*S, 24*S);
-        ctx.fillStyle = '#3a3f48'; ctx.fillRect(x - 4.5*S, -2.2*S, 9*S, 2.2*S);                 // little foot
-        ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1; ctx.strokeRect(x - 1.6*S, -24*S, 3.2*S, 24*S); };
+        ctx.fillStyle = g; ctx.fillRect(x - 1.6*S, -24*S, 3.2*S, 26*S);
+        ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1; ctx.strokeRect(x - 1.6*S, -24*S, 3.2*S, 26*S); };
       post(-9*S); post(9*S);
       // the bar: striped board with a lit top edge and a dark underside, so it reads as solid
       ctx.fillStyle = '#7a0f18'; ctx.fillRect(-13*S, -22*S, 26*S, 2*S);
@@ -659,6 +660,16 @@ function drawObjects(){
       ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(-13*S, -29*S, 26*S, 1.4*S);
       ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(-13*S, -23.4*S, 26*S, 1.6*S);
       ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 1.2; ctx.strokeRect(-13*S, -29*S, 26*S, 7.2*S);
+      ctx.restore();
+      // the housing: a low bolted plate on the tread with two slots the posts come out of
+      const hw = 15*S, hh = 4.2*S;
+      let hg = ctx.createLinearGradient(0, -hh, 0, 1*S); hg.addColorStop(0,'#5b616b'); hg.addColorStop(.35,'#3a3f48'); hg.addColorStop(1,'#16181c');
+      ctx.fillStyle = hg; ctx.beginPath();
+      ctx.moveTo(-hw - 3*S, 1*S); ctx.lineTo(-hw, -hh); ctx.lineTo(hw, -hh); ctx.lineTo(hw + 3*S, 1*S); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-hw, -hh, hw*2, .9*S);                       // lit top edge
+      ctx.fillStyle = '#0b0c0e'; ctx.fillRect(-11*S, -hh, 4*S, 1.6*S); ctx.fillRect(7*S, -hh, 4*S, 1.6*S);   // the slots
+      for (const bx of [-hw + 2.4*S, hw - 2.4*S]){ ctx.fillStyle = '#9aa0aa'; ctx.beginPath(); ctx.arc(bx, -1.4*S, 1.1*S, 0, Math.PI*2); ctx.fill(); }
     } else {
       const y = -ob.h*S, sq = 0.35 + 0.65*Math.abs(Math.sin(G.t*4 + ob.o)), cr = 8.5*S;
       ctx.shadowColor = '#ffcc33'; ctx.shadowBlur = 10;
