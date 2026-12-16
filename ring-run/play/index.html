@@ -661,8 +661,16 @@ function drawObjects(){
       ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(-14*S, -23.6*S, 28*S, 1.6*S);
       ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 1.2; ctx.strokeRect(-14*S, -29.5*S, 28*S, 7.5*S);
       ctx.restore();
-      // a thin dark seam in the rim where it comes up, flush with the surface (no visible bolts or plate)
-      ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 1.4*S; ctx.beginPath(); ctx.moveTo(-15*S, top + .6*S); ctx.lineTo(15*S, top + .6*S); ctx.stroke();
+      // where each post goes into the wheel: a dark socket in the rim and a steel collar with a rubber seal around the post
+      if (rise > 0.05 && !(ob.hit && G.t - (ob.hitT ?? G.t) > 0.2)) for (const px of [-12.5*S, 12.5*S]){
+        ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.beginPath(); ctx.ellipse(px, top + .4*S, 4.2*S, 1.3*S, 0, 0, Math.PI*2); ctx.fill();   // socket
+        let cg = ctx.createLinearGradient(px - 3.4*S, 0, px + 3.4*S, 0);
+        cg.addColorStop(0,'#3d424a'); cg.addColorStop(.35,'#c9ced6'); cg.addColorStop(.6,'#7c838e'); cg.addColorStop(1,'#2a2e34');
+        ctx.fillStyle = cg; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px - 3.4*S, top - 3.2*S, 6.8*S, 3.4*S, 1*S) : ctx.rect(px - 3.4*S, top - 3.2*S, 6.8*S, 3.4*S); ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = .9; ctx.stroke();
+        ctx.fillStyle = '#15171a'; ctx.fillRect(px - 2.3*S, top - 3.9*S, 4.6*S, .9*S);                                          // rubber seal
+        ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(px - 2.6*S, top - 2.9*S, 5.2*S, .5*S);                            // light on the collar edge
+      }
     } else {
       const y = -ob.h*S, sq = 0.35 + 0.65*Math.abs(Math.sin(G.t*4 + ob.o)), cr = 8.5*S;
       ctx.shadowColor = '#ffcc33'; ctx.shadowBlur = 10;
