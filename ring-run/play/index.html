@@ -644,12 +644,6 @@ function drawObjects(){
     if (ob.k === 'hurdle'){
       // comes up from inside the wheel: everything below the rim's surface is hidden, so the posts' fitting never shows.
       const up = Math.min(1, (G.t - (ob.born ?? -9)) / 0.25), rise = 1 - Math.pow(1 - up, 3), top = -5.6*S;   // top = the rim's outer surface
-      // simple mount under the hurdle: a plain dark plate on the tyre that holds it from below
-      { const span = 17*S/R, r0 = R - 8*S, r1 = R + 6*S;
-        ctx.save(); ctx.translate(0, R);
-        ctx.beginPath(); ctx.arc(0, 0, r1, -Math.PI/2 - span, -Math.PI/2 + span); ctx.arc(0, 0, r0, -Math.PI/2 + span, -Math.PI/2 - span, true); ctx.closePath();
-        ctx.fillStyle = '#2b2f36'; ctx.fill(); ctx.strokeStyle = '#0c0d10'; ctx.lineWidth = 1.2; ctx.stroke();
-        ctx.restore(); }
       ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(1.5*S, top, 15*S, 2.2*S, 0, 0, Math.PI*2); ctx.fill();
       ctx.save();
       ctx.beginPath(); ctx.rect(-40*S, -70*S, 80*S, 70*S + top); ctx.clip();      // nothing shows below the rim surface
