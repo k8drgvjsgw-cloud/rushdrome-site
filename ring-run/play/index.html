@@ -332,7 +332,7 @@ function resize(){
   hudH = $('hudTop').offsetHeight; padTop = $('pad').offsetTop || H;
   app.style.setProperty('--hudH', hudH + 'px'); app.style.setProperty('--padH', (H - padTop) + 'px');
   const avail = Math.max(160, padTop - hudH);
-  R = Math.max(60, Math.min(W*0.42, avail/3.05));
+  R = Math.max(60, Math.min(W*0.47, avail/3.0));
   S = R/220; cx = W/2;
   cy = padTop - 10 - R - 18*S;              // stand on the floor just above the buttons
   floorY = cy + R + 18*S;
