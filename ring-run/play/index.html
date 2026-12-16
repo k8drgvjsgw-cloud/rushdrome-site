@@ -644,20 +644,11 @@ function drawObjects(){
     if (ob.k === 'hurdle'){
       // comes up from inside the wheel: everything below the rim's surface is hidden, so the posts' fitting never shows.
       const up = Math.min(1, (G.t - (ob.born ?? -9)) / 0.25), rise = 1 - Math.pow(1 - up, 3), top = -5.6*S;   // top = the rim's outer surface
-      // mounting bracket bolted to the side of the tyre, under the hurdle: a curved steel plate that follows the rim
-      { const span = 19*S/R, r0 = R - 13*S, r1 = R + 6.4*S, a0 = -Math.PI/2 - span, a1 = -Math.PI/2 + span;
+      // simple mount under the hurdle: a plain dark plate on the tyre that holds it from below
+      { const span = 17*S/R, r0 = R - 8*S, r1 = R + 6*S;
         ctx.save(); ctx.translate(0, R);
-        let bg = ctx.createLinearGradient(0, -r1, 0, -r0); bg.addColorStop(0,'#8d949e'); bg.addColorStop(.18,'#5a616b'); bg.addColorStop(.7,'#2e333a'); bg.addColorStop(1,'#1b1e23');
-        ctx.beginPath(); ctx.arc(0, 0, r1, a0, a1); ctx.arc(0, 0, r0, a1, a0, true); ctx.closePath();
-        ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.save(); ctx.translate(1.2*S, 1.6*S); ctx.fill(); ctx.restore();          // drop shadow on the tyre
-        ctx.fillStyle = bg; ctx.fill(); ctx.strokeStyle = '#0c0d10'; ctx.lineWidth = 1.3; ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = .9; ctx.beginPath(); ctx.arc(0, 0, r1 - 1.2*S, a0 + .01, a1 - .01); ctx.stroke();   // lit top edge
-        ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = .9; ctx.beginPath(); ctx.arc(0, 0, R - 5.6*S, a0, a1); ctx.stroke();                    // seam where it clamps over the rim
-        // four hex bolts holding it to the tyre
-        for (const [fa, fr] of [[-.62, R - 9.4*S], [.62, R - 9.4*S], [-.62, R + 1.2*S], [.62, R + 1.2*S]]){
-          const a = -Math.PI/2 + fa*span, bx = Math.cos(a)*fr, by = Math.sin(a)*fr, br = 1.5*S;
-          ctx.fillStyle = '#16181c'; ctx.beginPath(); for (let k = 0; k < 6; k++){ const t = k*Math.PI/3 + .3; ctx.lineTo(bx + Math.cos(t)*br*1.15, by + Math.sin(t)*br*1.15); } ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#a7adb6'; ctx.beginPath(); ctx.arc(bx - .3*S, by - .3*S, br*.55, 0, Math.PI*2); ctx.fill(); }
+        ctx.beginPath(); ctx.arc(0, 0, r1, -Math.PI/2 - span, -Math.PI/2 + span); ctx.arc(0, 0, r0, -Math.PI/2 + span, -Math.PI/2 - span, true); ctx.closePath();
+        ctx.fillStyle = '#2b2f36'; ctx.fill(); ctx.strokeStyle = '#0c0d10'; ctx.lineWidth = 1.2; ctx.stroke();
         ctx.restore(); }
       ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(1.5*S, top, 15*S, 2.2*S, 0, 0, Math.PI*2); ctx.fill();
       ctx.save();
@@ -676,16 +667,6 @@ function drawObjects(){
       ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(-14*S, -23.6*S, 28*S, 1.6*S);
       ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 1.2; ctx.strokeRect(-14*S, -29.5*S, 28*S, 7.5*S);
       ctx.restore();
-      // where each post goes into the wheel: a dark socket in the rim and a steel collar with a rubber seal around the post
-      if (rise > 0.05 && !(ob.hit && G.t - (ob.hitT ?? G.t) > 0.2)) for (const px of [-12.5*S, 12.5*S]){
-        ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.beginPath(); ctx.ellipse(px, top + .4*S, 4.2*S, 1.3*S, 0, 0, Math.PI*2); ctx.fill();   // socket
-        let cg = ctx.createLinearGradient(px - 3.4*S, 0, px + 3.4*S, 0);
-        cg.addColorStop(0,'#3d424a'); cg.addColorStop(.35,'#c9ced6'); cg.addColorStop(.6,'#7c838e'); cg.addColorStop(1,'#2a2e34');
-        ctx.fillStyle = cg; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px - 3.4*S, top - 3.2*S, 6.8*S, 3.4*S, 1*S) : ctx.rect(px - 3.4*S, top - 3.2*S, 6.8*S, 3.4*S); ctx.fill();
-        ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = .9; ctx.stroke();
-        ctx.fillStyle = '#15171a'; ctx.fillRect(px - 2.3*S, top - 3.9*S, 4.6*S, .9*S);                                          // rubber seal
-        ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(px - 2.6*S, top - 2.9*S, 5.2*S, .5*S);                            // light on the collar edge
-      }
     } else {
       const y = -ob.h*S, sq = 0.35 + 0.65*Math.abs(Math.sin(G.t*4 + ob.o)), cr = 8.5*S;
       ctx.shadowColor = '#ffcc33'; ctx.shadowBlur = 10;
